@@ -21,6 +21,7 @@ ROLES_POR_ACCION: dict[str, str] = {
     "contactar_cliente": "analista_credito",
     "modificar_orden": "jefe_almacen",
     "reentrenar_modelo": "jefe_riesgos",
+    "reiniciar_servicio": "jefe_operaciones",
 }
 
 # Razones de denegación (códigos RT.*).
