@@ -1,0 +1,72 @@
+{
+  "modelo": "regresion_logistica sklearn",
+  "version_modelo": "0.1.0",
+  "fuente_datos": "datos_sinteticos.generar (sintético, sin PII, ANON-*)",
+  "n": 5000,
+  "semilla": 42,
+  "n_train": 3500,
+  "n_test": 1500,
+  "fecha_corte": "2024-02-15",
+  "split": "train = primeros 70% por fecha, test = últimos 30%, sin barajar",
+  "features": [
+    "monto_soles",
+    "plazo_meses",
+    "ingreso_mensual",
+    "antiguedad_meses",
+    "num_creditos",
+    "mora_30d",
+    "riesgo_score",
+    "ratio_cuota_ingreso"
+  ],
+  "features_prohibidas": [
+    "atraso_2_cuotas",
+    "cliente_id",
+    "aprobado",
+    "fecha_corte"
+  ],
+  "target": "atraso_2_cuotas",
+  "auc_roc": 0.6998014220741784,
+  "brier": 0.1561593752427325,
+  "umbral_fijo": 0.35,
+  "metricas_umbral_fijo": {
+    "umbral": 0.35,
+    "matriz_confusion": {
+      "tn": 1023,
+      "fp": 142,
+      "fn": 212,
+      "tp": 123
+    },
+    "sensibilidad": 0.36716417910447763,
+    "especificidad": 0.8781115879828326,
+    "precision": 0.4641509433962264,
+    "tasa_alerta": 0.17666666666666667
+  },
+  "capacidad_top_k": {
+    "k": 0.1,
+    "umbral": 0.45826480201825687,
+    "matriz_confusion": {
+      "tn": 1100,
+      "fp": 65,
+      "fn": 259,
+      "tp": 76
+    },
+    "sensibilidad": 0.22686567164179106,
+    "especificidad": 0.944206008583691,
+    "precision": 0.5390070921985816,
+    "tasa_alerta": 0.094
+  },
+  "coeficientes_estandarizados": {
+    "monto_soles": 0.103038,
+    "plazo_meses": 0.095102,
+    "ingreso_mensual": -0.055139,
+    "antiguedad_meses": -0.30332,
+    "num_creditos": 0.412307,
+    "mora_30d": 0.539549,
+    "riesgo_score": -0.01435,
+    "ratio_cuota_ingreso": 0.098361
+  },
+  "fase1_referencia": {
+    "auc": 0.744,
+    "sensibilidad": 0.055
+  }
+}

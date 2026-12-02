@@ -23,6 +23,11 @@ cd strata_poc
 python -m pytest -q          # o: python -m unittest discover -s tests -v
 ```
 
+## Modelo predictivo (FASE 2)
+
+`modelo.py` entrena una **regresión logística** (scikit-learn) sobre `datos_sinteticos.generar(5000, semilla=42)` con **validación temporal estricta** (train = primeros 70 % por fecha hasta el corte 2024-02-15, test = últimos 30 %, sin barajar) y sin fuga de información: solo variables disponibles en el corte. Se corre con `python modelo.py` y deja `modelo.pkl` + `metricas.json`.
+Resultado medido: **AUC 0,6998**, **Brier 0,15616**, sensibilidad **36,72 %** al umbral 0,35 y **22,69 %** (precisión 53,90 %) al umbral de capacidad top 10 % (0,4583). Límites, comparación con FASE 1 y aprobador pendiente: `MODEL_CARD.md`.
+
 ## Qué demuestra
 
 Bloqueo por defecto, aprobación firmada que habilita la acción, rechazo de rol
