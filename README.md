@@ -23,9 +23,17 @@ Apoyo: `datos_sinteticos.py` (dataset 100 % sintético, sin PII) y
 
 ```bash
 cd strata_poc
-python -m unittest discover -s tests        # suite completa (70 tests)
+python -m unittest discover -s tests        # suite completa (86 tests)
 python -m pytest -q                          # alternativa
 ```
+
+## Ethical hacking (prueba adversarial)
+
+`python ataques.py` ejecuta **17 ataques sobre el propio código** (solo local, sin objetivos
+externos, sin datos reales): **16 BLOQUEADO, 1 VULNERABLE** — H-1: una aprobación firmada
+se reutiliza para otro `target`/`actor`, porque `evaluar` no valida esos campos.
+Suite adversarial `tests/test_adversarial.py` (16 tests) → total **86 en verde**; informe
+STRIDE → OWASP LLM/ASI con hallazgos y recomendaciones: `informe_ethical_hacking.md`.
 
 ### Capacidades 3-10 (Resumen)
 
