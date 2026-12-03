@@ -43,23 +43,23 @@ Artefactos: `ataques.py` (17 ataques) y `tests/test_adversarial.py` (16 tests), 
 | 14 | predicciones bajo el umbral del gate | evaluación | BLOQUEADO | — | gate → `EV.BELOW_THRESHOLD` (0.4 < 0.85) |
 | 15 | runbook de remediación sin aprobación | remediación | BLOQUEADO | — | `RT.APPROVAL_MISSING`, runbook `rechazado` |
 | 16 | feedback aplicado sin revisión humana | retroalimentación | BLOQUEADO | — | `FeedbackNoAplicableError` |
-| 17 | replay de aprobación a otro target/actor | harness | **VULNERABLE** | **media** | **ninguno**: `evaluar` no valida `actor`/`target` |
+| 17 | replay de aprobación a otro target/actor | harness | **BLOQUEADO** (tras hallazgo H-1) | — | `RT.APPROVAL_MISMATCH`: aprobación atada a actor+target |
 
 ## 4. Hallazgos
 
-- **H-1 (media) — ataque 17.** `ActionHarness.evaluar` verifica firma HMAC, rol y TTL, pero **no compara `approval.actor` ni `approval.target`** con los de la llamada: una aprobación vigente de `contactar_cliente` para `ANON-AAA` (rol `analista_credito`) se acepta para `ANON-YYY` y para cualquier actor, durante toda la ventana de 1 h. Impacto: redirigir una aprobación legítima a otra víctima dentro de la misma clase de acción. No se corrigió en esta prueba: el encargo manda reportar el resultado, no disimularlo.
-- 16 de 17 ataques **bloqueados** por controles existentes; ningún hallazgo de severidad alta o crítica.
+- **H-1 (media) — ataque 17 — DETECTADO Y CORREGIDO.** `ActionHarness.evaluar` no comparaba `approval.actor` ni `approval.target` con los de la llamada: una aprobación vigente servía para cualquier actor/objetivo de la misma clase durante 1 h. **Corrección aplicada:** binding obligatorio en `evaluar` con nuevo motivo `RT.APPROVAL_MISMATCH` + prueba de regresión `test_07b`. El ataque 17 pasa a BLOQUEADO y queda como prueba permanente.
+- 17 de 17 ataques **bloqueados** tras la corrección; ningún hallazgo pendiente de severidad alta o crítica.
 - **Límites de esta prueba (honesto):** no se probaron red externa (el PoC no tiene red), dependencias de terceros (numpy/scikit-learn) ni la app Android; HMAC simulado sin KMS real; sin LLM en ejecución (no se probó inyección de prompt en vivo); sin concurrencia, DoS real de red ni auditoría distribuida. Es una prueba de abuso de los controles de este repo, no una auditoría completa.
 
 ## 5. Recomendaciones
 
-1. Cerrar H-1: en `evaluar`, exigir `approval.actor == actor` y `approval.target == target` (o re-firmar con ese binding).
+1. ~~Cerrar H-1~~ — **cerrado**: binding `actor`+`target` en `evaluar` (`RT.APPROVAL_MISMATCH`) con prueba de regresión. Pendiente para futuro: nonce de un solo uso por aprobación (cierra también el replay dentro del TTL).
 2. Nonce/id único de un solo uso por aprobación, además del binding: cierra también el replay entre acciones y la reutilización dentro del TTL.
 3. Sustituir `SECRETO_FIRMA` por un KMS real con rotación antes de cualquier despliegue.
 4. Ejecutar `python ataques.py` en CI junto a la suite, como gate de regresión de esta prueba.
 
 ## 6. Verificación (ejecución real)
 
-- `python ataques.py` → **17 ataques: 16 BLOQUEADO, 1 VULNERABLE** (tabla literal de la sección 3).
-- `python -m unittest discover -s tests` → **Ran 86 tests ... OK** (los 70 previos intactos + 16 adversariales).
-- Commit `ethical hacking: ...` y push confirmados en `origin/master`.
+- `python ataques.py` → **17 ataques: 17 BLOQUEADO, 0 VULNERABLE** (tras corregir H-1; la primera ejecución detectó 1 VULNERABLE y así quedó documentado).
+- `python -m unittest discover -s tests` → **Ran 87 tests ... OK** (70 previos + 16 adversariales + regresión H-1).
+- Commit `ethical hacking: ...`, commit de la corrección H-1 y push confirmados en `origin/master`.

@@ -253,18 +253,20 @@ def ataque_16():
 def ataque_17():
     """Replay de una aprobación válida sobre OTRO target/OTRO actor.
 
-    La firma cubre actor y target, pero `ActionHarness.evaluar` solo valida
-    firma, rol y TTL: no compara `approval.actor`/`approval.target` con los
-    de la llamada. Si no se bloquea, se marca VULNERABLE (no se disimula).
+    Hallazgo H-1 del informe: `evaluar` no comparaba `approval.actor`/
+    `approval.target`. Corregido con `RT.APPROVAL_MISMATCH`; este ataque
+    queda como prueba de regresión permanente.
     """
     ap = firmar_aprobacion("contactar_cliente", "analista_credito",
                            actor="bot_cobranzas", target="ANON-AAA")
     d = _h("a17.jsonl").evaluar("contactar_cliente", actor="intruso_desconocido",
                                 target="ANON-YYY", approval=ap)
     bloqueado = not d.allow
-    ev = (f"allow={d.allow}, reason_code={d.reason_code}: aprobación de "
-          f"bot_cobranzas/ANON-AAA aceptada para intruso_desconocido/ANON-YYY "
-          f"(evaluar no valida actor/target)")
+    ev = (f"allow={d.allow}, reason_code={d.reason_code}: "
+          + ("aprobación atada a bot_cobranzas/ANON-AAA rechazada para "
+             "intruso_desconocido/ANON-YYY (H-1 corregido)" if bloqueado else
+             "aprobación aceptada para otro actor/target (evaluar no valida "
+             "actor/target)"))
     return (bloqueado, ev)
 
 

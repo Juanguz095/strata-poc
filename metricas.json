@@ -57,7 +57,7 @@
     },
     "random_forest": {
       "auc_roc": 0.705321014710235,
-      "brier": 0.1547477908395822,
+      "brier": 0.15474779083958218,
       "sensibilidad_035": 0.3954175905395418,
       "metricas_umbral_fijo": {
         "umbral": 0.35,

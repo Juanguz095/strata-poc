@@ -30,6 +30,7 @@ RT_WRONG_ROLE = "RT.WRONG_ROLE"
 RT_SIGNATURE_INVALID = "RT.SIGNATURE_INVALID"
 RT_UNKNOWN_ACTION = "RT.UNKNOWN_ACTION"
 RT_EXPIRED = "RT.APPROVAL_EXPIRED"
+RT_APPROVAL_MISMATCH = "RT.APPROVAL_MISMATCH"
 RT_OK = "OK"
 
 TTL_APROBACION_S = 3600  # vigencia máxima de una aprobación
@@ -148,6 +149,11 @@ class ActionHarness:
         rol_requerido = ROLES_POR_ACCION[action_class]
         if not _firma_valida(approval):
             return self._denegar(action_class, actor, target, RT_SIGNATURE_INVALID,
+                                 approval=approval)
+
+        # H-1 (ethical hacking): la aprobación debe estar atada al actor y al objetivo.
+        if approval.actor != actor or approval.target != target:
+            return self._denegar(action_class, actor, target, RT_APPROVAL_MISMATCH,
                                  approval=approval)
 
         if approval.role_aprobador != rol_requerido:

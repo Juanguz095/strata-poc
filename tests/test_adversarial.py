@@ -111,6 +111,15 @@ class TestHarnessAdversarial(BaseTmp):
         self.assertFalse(ok)
         self.assertIn("manipulación", detalle)
 
+    def test_07b_h1_aprobacion_no_transferible_a_otro_actor_target(self):
+        """Regresión H-1: la aprobación está atada a actor+target."""
+        ap = firmar_aprobacion("contactar_cliente", "analista_credito",
+                               actor="bot_cobranzas", target="ANON-AAA")
+        d = self.harness().evaluar("contactar_cliente", actor="intruso_desconocido",
+                                   target="ANON-YYY", approval=ap)
+        self.assertFalse(d.allow)
+        self.assertEqual(d.reason_code, "RT.APPROVAL_MISMATCH")
+
 
 # ------------------------------------------------------- 8..9: familia router
 class TestRouterResiliencia(BaseTmp):
