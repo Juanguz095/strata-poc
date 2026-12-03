@@ -81,7 +81,9 @@ class AuditoriaAppendOnly:
 
     def __init__(self, ruta: str):
         self.ruta = ruta
-        os.makedirs(os.path.dirname(ruta), exist_ok=True)
+        d = os.path.dirname(ruta)
+        if d:
+            os.makedirs(d, exist_ok=True)
         if not os.path.exists(ruta):
             open(ruta, "w", encoding="utf-8").close()
 
