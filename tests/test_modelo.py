@@ -2,6 +2,7 @@
 import json
 import os
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -105,6 +106,49 @@ class TestReproducibilidad(unittest.TestCase):
         m1 = modelo.entrenar(n=2000, semilla=42, escribir=False)
         m2 = modelo.entrenar(n=2000, semilla=43, escribir=False)
         self.assertNotEqual(_redondear(m1), _redondear(m2))
+
+
+class TestTresModelos(unittest.TestCase):
+    """(e) Tres modelos comparados; elegido el de mayor AUC; todo en metricas.json."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.metricas = modelo.entrenar(n=3000, escribir=False)
+
+    def test_tres_modelos_auc_en_rango(self):
+        modelos = self.metricas["modelos"]
+        self.assertEqual(set(modelos), set(modelo.MODELOS))
+        for nombre, m in modelos.items():
+            self.assertGreaterEqual(
+                m["auc_roc"], 0.5, f"{nombre}: AUC por debajo del azar")
+            self.assertLessEqual(m["auc_roc"], 1.0)
+            self.assertGreater(m["brier"], 0.0)
+            self.assertLess(m["brier"], 1.0)
+            self.assertIn("sensibilidad_035", m)
+
+    def test_modelo_elegido_es_el_de_mayor_auc(self):
+        m = self.metricas
+        self.assertIn(m["modelo_elegido"], modelo.MODELOS)
+        mejor_auc = max(v["auc_roc"] for v in m["modelos"].values())
+        self.assertEqual(m["modelos"][m["modelo_elegido"]]["auc_roc"],
+                         mejor_auc, "el elegido no es el de mayor AUC")
+        self.assertEqual(m["auc_roc"], mejor_auc,
+                         "auc_roc de cabecera no coincide con el elegido")
+
+    def test_metricas_json_contiene_los_tres_modelos(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ruta_m = os.path.join(tmp, "metricas.json")
+            ruta_p = os.path.join(tmp, "modelo.pkl")
+            modelo.entrenar(n=1500, escribir=True, ruta_modelo=ruta_p,
+                            ruta_metricas=ruta_m)
+            with open(ruta_m, encoding="utf-8") as fh:
+                datos = json.load(fh)
+        self.assertEqual(set(datos["modelos"]), set(modelo.MODELOS))
+        for nombre, m in datos["modelos"].items():
+            for clave in ("auc_roc", "brier", "sensibilidad_035"):
+                self.assertIn(clave, m, f"a {nombre} le falta {clave}")
+        self.assertIn(datos["modelo_elegido"], datos["modelos"])
+        self.assertIn("criterio_seleccion", datos)
 
 
 class TestArtefactos(unittest.TestCase):

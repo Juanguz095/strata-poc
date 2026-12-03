@@ -7,10 +7,15 @@ from __future__ import annotations
 
 import random
 import string
+from math import exp, log1p
 
 CAMPOS = ("cliente_id", "monto_soles", "plazo_meses", "ingreso_mensual",
           "antiguedad_meses", "num_creditos", "mora_30d", "riesgo_score",
           "aprobado")
+
+# Señales añadidas por generar_enriquecido (siguen sin PII ni datos reales).
+CAMPOS_ENRIQUECIDOS = ("cuota_mensual", "pagos_totales_12m",
+                       "pagos_atrasados_12m", "tasa_mora_historica")
 
 
 def _id_anonimo(rng: random.Random) -> str:
@@ -48,6 +53,43 @@ def generar(n: int, semilla: int = 42) -> list[dict]:
             "riesgo_score": riesgo,
             "aprobado": aprobado,
         })
+    return filas
+
+
+def generar_enriquecido(n: int, semilla: int = 42) -> list[dict]:
+    """``generar(n)`` + señales de pago históricas coherentes con el dominio.
+
+    Añade por fila (todo derivado de columnas ya observadas al corte):
+
+    * ``cuota_mensual``: cuota de anualidad con tasa anual 18 %–38 % según
+      ``riesgo_score`` (interacción monto × plazo × tasa);
+    * ``pagos_totales_12m`` / ``pagos_atrasados_12m``: agregados temporales
+      de pago de los últimos 12 meses (``atrasados`` ~ Binomial con una
+      probabilidad latente que depende de mora, score y cuota/ingreso);
+    * ``tasa_mora_historica``: ``atrasados / totales`` (12 m).
+
+    El target NO se genera aquí: sigue derivándose en ``modelo.py`` de una
+    función con ruido sobre estos observables.
+    """
+    filas = generar(n, semilla)
+    rng = random.Random(semilla * 31 + 7)
+    for f in filas:
+        tasa_anual = 0.18 + 0.002 * f["riesgo_score"]      # 18 %–38 %
+        i_m = tasa_anual / 12.0
+        plazo = max(1, f["plazo_meses"])
+        cuota = f["monto_soles"] * i_m / (1.0 - (1.0 + i_m) ** (-plazo))
+        pagos = max(1, min(12, f["antiguedad_meses"]))     # pagos en 12 m
+        z_p = (-1.60
+               + 2.00 * f["mora_30d"]
+               + 0.02 * (f["riesgo_score"] - 50.0)
+               + 0.60 * log1p(cuota / max(f["ingreso_mensual"], 1.0))
+               + rng.gauss(0.0, 0.70))
+        p_atraso = 1.0 / (1.0 + exp(-z_p))
+        atrasados = sum(1 for _ in range(pagos) if rng.random() < p_atraso)
+        f["cuota_mensual"] = round(cuota, 2)
+        f["pagos_totales_12m"] = pagos
+        f["pagos_atrasados_12m"] = atrasados
+        f["tasa_mora_historica"] = round(atrasados / pagos, 4)
     return filas
 
 

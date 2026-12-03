@@ -1,11 +1,13 @@
 {
   "modelo": "regresion_logistica sklearn",
-  "version_modelo": "0.1.0",
-  "fuente_datos": "datos_sinteticos.generar (sintético, sin PII, ANON-*)",
-  "n": 5000,
+  "modelo_elegido": "regresion_logistica",
+  "criterio_seleccion": "mayor AUC-ROC en test (desempate: menor Brier)",
+  "version_modelo": "0.2.0",
+  "fuente_datos": "datos_sinteticos.generar_enriquecido (sintético, sin PII, ANON-*)",
+  "n": 20000,
   "semilla": 42,
-  "n_train": 3500,
-  "n_test": 1500,
+  "n_train": 14000,
+  "n_test": 6000,
   "fecha_corte": "2024-02-15",
   "split": "train = primeros 70% por fecha, test = últimos 30%, sin barajar",
   "features": [
@@ -16,7 +18,14 @@
     "num_creditos",
     "mora_30d",
     "riesgo_score",
-    "ratio_cuota_ingreso"
+    "ratio_cuota_ingreso",
+    "ratio_monto_ingreso",
+    "exposicion_anual",
+    "mora_x_riesgo",
+    "cuota_mensual",
+    "tasa_mora_historica",
+    "pagos_atrasados_12m",
+    "mes_corte"
   ],
   "features_prohibidas": [
     "atraso_2_cuotas",
@@ -25,46 +34,127 @@
     "fecha_corte"
   ],
   "target": "atraso_2_cuotas",
-  "auc_roc": 0.6998014220741784,
-  "brier": 0.1561593752427325,
+  "auc_roc": 0.7205578593728306,
+  "brier": 0.15145577547213324,
+  "modelos": {
+    "regresion_logistica": {
+      "auc_roc": 0.7205578593728306,
+      "brier": 0.15145577547213324,
+      "sensibilidad_035": 0.4050258684405026,
+      "metricas_umbral_fijo": {
+        "umbral": 0.35,
+        "matriz_confusion": {
+          "tn": 4123,
+          "fp": 524,
+          "fn": 805,
+          "tp": 548
+        },
+        "sensibilidad": 0.4050258684405026,
+        "especificidad": 0.8872390789756832,
+        "precision": 0.5111940298507462,
+        "tasa_alerta": 0.17866666666666667
+      }
+    },
+    "random_forest": {
+      "auc_roc": 0.705321014710235,
+      "brier": 0.1547477908395822,
+      "sensibilidad_035": 0.3954175905395418,
+      "metricas_umbral_fijo": {
+        "umbral": 0.35,
+        "matriz_confusion": {
+          "tn": 4088,
+          "fp": 559,
+          "fn": 818,
+          "tp": 535
+        },
+        "sensibilidad": 0.3954175905395418,
+        "especificidad": 0.8797073380675705,
+        "precision": 0.4890310786106033,
+        "tasa_alerta": 0.18233333333333332
+      }
+    },
+    "gradient_boosting": {
+      "auc_roc": 0.7153522025272486,
+      "brier": 0.153009215524759,
+      "sensibilidad_035": 0.36659275683665926,
+      "metricas_umbral_fijo": {
+        "umbral": 0.35,
+        "matriz_confusion": {
+          "tn": 4164,
+          "fp": 483,
+          "fn": 857,
+          "tp": 496
+        },
+        "sensibilidad": 0.36659275683665926,
+        "especificidad": 0.8960619754680439,
+        "precision": 0.5066394279877426,
+        "tasa_alerta": 0.16316666666666665
+      }
+    }
+  },
   "umbral_fijo": 0.35,
   "metricas_umbral_fijo": {
     "umbral": 0.35,
     "matriz_confusion": {
-      "tn": 1023,
-      "fp": 142,
-      "fn": 212,
-      "tp": 123
+      "tn": 4123,
+      "fp": 524,
+      "fn": 805,
+      "tp": 548
     },
-    "sensibilidad": 0.36716417910447763,
-    "especificidad": 0.8781115879828326,
-    "precision": 0.4641509433962264,
-    "tasa_alerta": 0.17666666666666667
+    "sensibilidad": 0.4050258684405026,
+    "especificidad": 0.8872390789756832,
+    "precision": 0.5111940298507462,
+    "tasa_alerta": 0.17866666666666667
   },
   "capacidad_top_k": {
     "k": 0.1,
-    "umbral": 0.45826480201825687,
+    "umbral": 0.5009441341873115,
     "matriz_confusion": {
-      "tn": 1100,
-      "fp": 65,
-      "fn": 259,
-      "tp": 76
+      "tn": 4426,
+      "fp": 221,
+      "fn": 1024,
+      "tp": 329
     },
-    "sensibilidad": 0.22686567164179106,
-    "especificidad": 0.944206008583691,
-    "precision": 0.5390070921985816,
-    "tasa_alerta": 0.094
+    "sensibilidad": 0.24316334072431633,
+    "especificidad": 0.9524424359802023,
+    "precision": 0.5981818181818181,
+    "tasa_alerta": 0.09166666666666666
   },
   "coeficientes_estandarizados": {
-    "monto_soles": 0.103038,
-    "plazo_meses": 0.095102,
-    "ingreso_mensual": -0.055139,
-    "antiguedad_meses": -0.30332,
-    "num_creditos": 0.412307,
-    "mora_30d": 0.539549,
-    "riesgo_score": -0.01435,
-    "ratio_cuota_ingreso": 0.098361
+    "monto_soles": 0.080754,
+    "plazo_meses": 0.080422,
+    "ingreso_mensual": -0.020884,
+    "antiguedad_meses": -0.307895,
+    "num_creditos": 0.328708,
+    "mora_30d": 0.537823,
+    "riesgo_score": 0.114601,
+    "ratio_cuota_ingreso": 0.085929,
+    "ratio_monto_ingreso": -0.010869,
+    "exposicion_anual": 0.006861,
+    "mora_x_riesgo": -0.102592,
+    "cuota_mensual": -0.046388,
+    "tasa_mora_historica": 0.234973,
+    "pagos_atrasados_12m": -0.036952,
+    "mes_corte": 0.010837
   },
+  "importancia_features": {
+    "mora_30d": 0.537823,
+    "num_creditos": 0.328708,
+    "antiguedad_meses": 0.307895,
+    "tasa_mora_historica": 0.234973,
+    "riesgo_score": 0.114601,
+    "mora_x_riesgo": 0.102592,
+    "ratio_cuota_ingreso": 0.085929,
+    "monto_soles": 0.080754,
+    "plazo_meses": 0.080422,
+    "cuota_mensual": 0.046388,
+    "pagos_atrasados_12m": 0.036952,
+    "ingreso_mensual": 0.020884,
+    "ratio_monto_ingreso": 0.010869,
+    "mes_corte": 0.010837,
+    "exposicion_anual": 0.006861
+  },
+  "tipo_importancia": "coeficientes estandarizados (|coef|) de la regresion logistica",
   "fase1_referencia": {
     "auc": 0.744,
     "sensibilidad": 0.055
